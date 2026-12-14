@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ONA THE READER</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#d9ccfb"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="ONA THE READER: juego de comprensión lectora en tonos pastel creado por Francisca Piñeira, guiado por un avatar kawaii de una perrita que el jugador personaliza con sombreros y lentes. Cada jugador crea una cuenta con nombre y clave, elige su nivel (7° básico a IV° medio, estudios superiores o adulto), lee 50 textos de dificultad creciente que se desbloquean al lograr 80% de respuestas correctas, resuelve escape rooms de géneros literarios y practica vocabulario y ortografía. Incluye panel de resultados para la creadora.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -80,6 +81,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b7a3f0;outline-offse
     </form>
     <p class="msg" id="amsg" role="status"></p>
     <p class="sub" id="cloudnote" style="font-size:13px;margin:6px 0 0"></p>
+    <div id="installBox" class="hide" style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="go alt" id="installBtn" type="button">📲 Instalar el juego</button><span style="font-size:13px;color:#4a4366">Funciona sin internet una vez instalado.</span></div>
    </div>
    <p style="margin:14px 0 0;font-size:15px">Creado por <b>Francisca Piñeira</b> · <button class="link" id="toPanel">Soy la creadora</button></p>
   </div>
@@ -101,8 +103,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #b7a3f0;outline-offse
 <header class="top hide" id="top">
  <div class="wrap">
   <div class="me"><div class="mini" id="topAv"></div><div><b id="topName"></b><small id="topLv"></small></div></div>
-  <span class="pts">⭐ <span id="topStars">0</span> · <span id="topPts">0</span> pts</span>
-  <nav><button data-go="mapa">Mapa</button><button data-go="avance">Mi avance</button><button data-go="avatar">Avatar</button><button data-go="nivel">Nivel</button><button data-go="ayuda">Instrucciones</button><button data-go="salir">Salir</button></nav>
+  <span class="pts">⭐ <span id="topStars">0</span> · <span id="topPts">0</span> pts</span><span class="chip hide" id="netst" style="background:#fff3c4"></span>
+  <nav><button data-go="mapa">Mapa</button><button data-go="avance">Mi avance</button><button data-go="avatar">Avatar</button><button data-go="nivel">Nivel</button><button data-go="grupo">👥 En grupo</button><button data-go="ayuda">Instrucciones</button><button data-go="salir">Salir</button></nav>
  </div>
 </header>
 
@@ -145,7 +147,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #b7a3f0;outline-offse
 </style>
 <main id="avatar" class="wrap hide">
  <h2 style="font-size:clamp(28px,4vw,40px)">Crea tu avatar</h2>
- <p class="sub">Elige cómo se verá tu perrita detective. Algunos accesorios se ganan superando escape rooms 🔒.</p>
+ <p class="sub">Elige tu perrito detective entre 6 personajes y personalízalo. Algunos accesorios se ganan superando escape rooms 🔒.</p>
  <div class="avgrid"><div class="avprev"><div id="avBig" style="max-width:260px;margin:0 auto"></div><span class="nm" id="avNm"></span></div><div id="avOpts"></div></div>
  <button class="go y" id="avGo" style="margin-top:16px">Listo, elegir nivel</button>
 </main>
@@ -248,6 +250,28 @@ button:focus-visible,input:focus-visible{outline:3px solid #b7a3f0;outline-offse
 .like{margin-top:14px;padding:12px;border-radius:14px;background:var(--bg);border:2px dashed var(--line)}
 .ghost.sel{background:var(--rosa);border-color:var(--rosa);color:var(--dark)}
 </style>
+<style>
+#grupo{padding-block:20px 40px}
+#grupo h2{font-size:clamp(28px,4vw,40px)}
+.gcode{font-family:"Baloo 2",Nunito,system-ui,sans-serif;font-size:clamp(40px,8vw,64px);letter-spacing:.18em;background:var(--amar);color:var(--dark);border-radius:18px;padding:4px 18px;display:inline-block}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0}
+.pcard{background:var(--card);border-radius:16px;padding:8px;text-align:center;font-weight:800;font-size:14px;position:relative}
+.pcard .crown{position:absolute;top:4px;right:8px}
+.pcard.turn{outline:3px solid var(--lila2)}
+.rank{display:grid;gap:6px}
+.rank .r{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border-radius:14px;padding:6px 10px;font-weight:800}
+.rank .bar{height:8px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:3px}.rank .bar i{display:block;height:100%;background:var(--ok)}
+.radios{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.radios label{background:var(--card);border-radius:14px;padding:8px 12px;font-weight:800;cursor:pointer;border:2px solid transparent}
+.radios input{margin-right:6px}.radios label:has(input:checked){border-color:var(--lila2);background:#fff;color:var(--dark)}
+.gsel,.gin{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 12px;font-size:16px;width:100%;max-width:420px}
+.gin{text-transform:uppercase;letter-spacing:.2em;font-weight:800;font-size:22px;max-width:220px}
+.sq .toks{position:absolute;inset:2px;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center}
+.sq .toks span{width:46%;max-width:34px;margin:-6px -2px 0}
+@media(max-width:900px){.board-wrap{grid-template-columns:1fr!important}}
+.glog{font-size:14px;color:var(--mute);max-height:160px;overflow:auto;margin:0;padding-left:18px}
+</style>
+<main id="grupo" class="wrap hide"><div id="gbody"></div></main>
 <main id="fin" class="wrap hide"><div class="res" id="res"></div></main>
 
 <style>
@@ -273,6 +297,24 @@ button:focus-visible,input:focus-visible{outline:3px solid #b7a3f0;outline-offse
 .code{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
 .code span{background:var(--amar);border-radius:10px;padding:6px 12px;font-family:"Baloo 2";font-size:24px;font-weight:800}
 .codein{min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 12px;font-size:22px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;width:100%;max-width:360px}
+</style>
+<style>
+/* ---- Escape room tipo juego de mesa ---- */
+.bwrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px}
+@media(max-width:900px){.bwrap{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;background:#ffffffb8;border-radius:20px;padding:10px}
+.sq{aspect-ratio:1;border-radius:12px;background:#fff;display:grid;place-items:center;position:relative;font-size:clamp(14px,2.2vw,22px);border:2px solid #e6ddf6;color:var(--dark)}
+.sq small{position:absolute;top:2px;left:5px;font-size:10px;font-weight:800;color:#8a82a8}
+.sq.lockq{background:#ffe8a3;border-color:#f0c85a}.sq.lockq.open{background:#bfebd3;border-color:#7cc9a2;font-family:"Baloo 2";font-weight:800}
+.sq.doorq{background:#d9ccfb;border-color:#b7a3f0}.sq.startq{background:#c9e4f7}
+.sq.here{outline:4px solid var(--dark);outline-offset:-2px;z-index:1}
+.sq .tok{position:absolute;inset:-6px;pointer-events:none}
+.bside{display:grid;gap:12px}
+.dicebox{background:#fff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--dark)}
+.die{width:64px;height:64px;border-radius:16px;background:var(--lila);display:grid;place-items:center;font-size:44px;line-height:1;box-shadow:0 4px 0 #b7a3f0}
+.die.roll{animation:dice .5s}
+@keyframes dice{25%{transform:rotate(-20deg) scale(1.1)}50%{transform:rotate(15deg)}75%{transform:rotate(-8deg) scale(1.05)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;font-weight:700;color:#4a4366;margin-top:8px}
 </style>
 <main id="sala" class="wrap hide"><div id="sbody"></div></main>
 
@@ -377,25 +419,40 @@ const cloud=()=>{const u=window.REGISTRO_URL;return u&&/^https:\/\/script\.googl
 async function api(a,body){const u=cloud();if(!u)return null;const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),15000);
  try{const r=await fetch(u,{method:"POST",body:JSON.stringify({a,...body}),signal:ctl.signal});return await r.json()}catch(e){return {ok:false,offline:true}}finally{clearTimeout(t)}}
 
+/* ================= Envíos pendientes (modo sin conexión) ================= */
+const QKEY="ona-pendientes";let Q=[];try{Q=JSON.parse(localStorage.getItem(QKEY))||[]}catch(e){}
+const saveQ=()=>{try{localStorage.setItem(QKEY,JSON.stringify(Q))}catch(e){}netBadge()};
+function netBadge(){const el=document.getElementById("netst");if(!el)return;const off=!navigator.onLine;el.classList.toggle("hide",!off&&!Q.length);el.textContent=off?`📴 Sin conexión${Q.length?" · "+Q.length+" envíos guardados":""}`:`⏳ Enviando ${Q.length} pendientes…`}
+function enqueue(a,body){if(a==="guardar")Q=Q.filter(x=>!(x.a==="guardar"&&x.body.n===body.n));Q.push({a,body});saveQ()}
+async function sendQ(a,body){if(!cloud())return null;if(!navigator.onLine){enqueue(a,body);return {ok:false,offline:true}}const r=await api(a,body);if(r&&r.offline)enqueue(a,body);return r}
+let flushing=false;
+async function flushQ(){if(flushing||!Q.length||!cloud()||!navigator.onLine)return;flushing=true;netBadge();
+ while(Q.length){const it=Q[0];const r=await api(it.a,it.body);if(r&&r.offline)break;
+  if(it.a==="registrar"&&r&&r.ok===false){const k=keyOf(it.body.n);if(DB.u[k]){DB.u[k].conflicto=r.error||"No se pudo registrar";save()}pop("Tu cuenta no se pudo registrar en línea: "+(r.error||"revisa el nombre"))}
+  Q.shift();saveQ()}
+ flushing=false;netBadge()}
+addEventListener("online",()=>{netBadge();flushQ()});addEventListener("offline",netBadge);setTimeout(flushQ,2500);
+
 /* ================= Cuentas y guardado ================= */
 const KEY="detectives-lectura-v3";
 let DB={u:{},cur:null};try{DB=JSON.parse(localStorage.getItem(KEY))||DB}catch(e){}
-const blank=()=>({av:{hat:"none",glasses:"none",collar:"lila",extra:"none"},lv:null,m:{},x:{},r:{},sk:{L:[0,0],I:[0,0],E:[0,0]},lk:{},unl:[],seen:false});
+const blank=()=>({av:{raza:"ona",hat:"none",glasses:"none",collar:"lila",extra:"none"},lv:null,m:{},x:{},r:{},sk:{L:[0,0],I:[0,0],E:[0,0]},lk:{},unl:[],seen:false});
 const U=()=>DB.u[DB.cur];const P=()=>U().d;
 let saveT=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}
- clearTimeout(saveT);saveT=setTimeout(()=>{const u=U();if(u&&cloud())api("guardar",{n:u.n,h:u.h,data:u.d,total:total(u.d),rango:rank(total(u.d)).r[1]})},1500)}
-function log(ev,x){const u=U();if(!u||!cloud())return;const d=u.d;api("evento",{n:u.n,h:u.h,ev:{evento:ev,nivel:d.lv!=null?LV[d.lv].n:"",total:total(d),rango:rank(total(d)).r[1],...x}})}
+ clearTimeout(saveT);saveT=setTimeout(()=>{const u=U();if(u&&cloud())sendQ("guardar",{n:u.n,h:u.h,data:u.d,total:total(u.d),rango:rank(total(u.d)).r[1]})},1500)}
+function log(ev,x){const u=U();if(!u||!cloud())return;const d=u.d;sendQ("evento",{n:u.n,h:u.h,ev:{fecha:new Date().toISOString(),evento:ev,nivel:d.lv!=null?LV[d.lv].n:"",total:total(d),rango:rank(total(d)).r[1],...x}})}
 const total=d=>Object.values(d.m).reduce((a,v)=>a+v.b,0)+Object.values(d.x).reduce((a,v)=>a+v.b,0)+Object.values(d.r).reduce((a,v)=>a+v.b,0);
 const stars=d=>Object.values(d.m).reduce((a,v)=>a+v.s,0)+Object.values(d.x).reduce((a,v)=>a+v.s,0);
 const rank=t=>{let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(t>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}};
 const passed=(d,l,t)=>!!(d.m[l+"-"+t]&&d.m[l+"-"+t].ok);
 const nPassed=(d,l)=>LV[l].T.reduce((a,_,t)=>a+(passed(d,l,t)?1:0),0);
 const isOpen=(d,l,t)=>t===0||passed(d,l,t-1);
-const roomOpen=(d,l,r)=>r===0||nPassed(d,l)>=10*r;
+const rstep=l=>Math.max(1,Math.floor(LV[l].T.length/Math.max(1,LV[l].R.length)));
+const roomOpen=(d,l,r)=>r===0||nPassed(d,l)>=rstep(l)*r;
 
 /* ================= Pantallas ================= */
-const SCR=["portada","ayuda","avatar","nivel","mapa","play","fin","sala","word","panel"];
+const SCR=["portada","ayuda","avatar","nivel","mapa","play","fin","sala","word","panel","grupo"];
 function show(id){SCR.forEach(x=>$("#"+x).classList.toggle("hide",x!==id));$("#top").classList.toggle("hide",["portada","panel"].includes(id)||!DB.cur);scrollTo(0,0);if(DB.cur&&U())head()}
 function head(){const d=P();$("#topAv").innerHTML=AV.svg(d.av,"calm");$("#topName").textContent=U().n;$("#topLv").textContent=(d.lv!=null?LV[d.lv].n+" · ":"")+rank(total(d)).r[1];$("#topPts").textContent=total(d);$("#topStars").textContent=stars(d)}
 const mood=(el,m,txt,bub)=>{$(el).innerHTML=AV.svg(P().av,m);if(bub&&txt!=null)$(bub).textContent=txt};
@@ -414,7 +471,7 @@ $("#fUp").addEventListener("submit",async e=>{e.preventDefault();const n=norm($(
  const h=await hash(n,k);const d=blank();
  if(cloud()){$("#amsg").textContent="Creando tu cuenta…";const r=await api("registrar",{n,h,data:d});
   if(r&&r.ok===false&&!r.offline)return $("#amsg").textContent=r.error||"No se pudo crear la cuenta.";
-  if(r&&r.offline)return $("#amsg").textContent="No hay conexión con el servidor. Inténtalo de nuevo en un momento."}
+  if(r&&r.offline){Q=Q.filter(x=>x.a!=="registrar"||keyOf(x.body.n)!==key);Q.unshift({a:"registrar",body:{n,h,data:d}});saveQ();pop("Sin conexión: tu cuenta se registrará en línea cuando vuelva internet")}}
  DB.u[key]={n,h,d};DB.cur=key;save();log("Cuenta creada");$("#welT").textContent=`¡Bienvenida, ${n}!`;mood("#welAv","happy");show("ayuda")});
 $("#fIn").addEventListener("submit",async e=>{e.preventDefault();if(Date.now()<lockUntil)return $("#amsg").textContent="Demasiados intentos. Espera un minuto.";
  const n=norm($("#inN").value),k=$("#inK").value;if(k.length!==4)return $("#amsg").textContent="La clave tiene 4 caracteres.";
@@ -431,13 +488,13 @@ function merge(a,b){if(!b)return a;const o=JSON.parse(JSON.stringify(a));for(con
 $("#toPanel").onclick=()=>{show("panel");$("#tmsg").textContent=cloud()?"":"Para ver resultados, primero conecta tu planilla de Google (archivo configuracion.js).";setTimeout(()=>$("#tkey").focus(),50)};
 
 /* ---- Barra superior ---- */
-$("#top nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;
- if(g==="mapa")P().lv==null?openNivel():openMapa();if(g==="avance"){if(P().lv==null)openNivel();else{curTab="avance";openMapa()}}if(g==="avatar")openAvatar();if(g==="nivel")openNivel();if(g==="ayuda"){mood("#welAv","calm");show("ayuda")}
+$("#top nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=b.dataset.go;if(g!=="grupo"&&MG.code){gstop();api("sala_salir",{code:MG.code,tk:MG.tk});MG={}}
+ if(g==="mapa")P().lv==null?openNivel():openMapa();if(g==="avance"){if(P().lv==null)openNivel();else{curTab="avance";openMapa()}}if(g==="avatar")openAvatar();if(g==="nivel")openNivel();if(g==="grupo")openGrupo();if(g==="ayuda"){mood("#welAv","calm");show("ayuda")}
  if(g==="salir"){DB.cur=null;save();$("#inK").value="";tabAuth(false);show("portada")}});
 $("#ayudaGo").onclick=()=>{const d=P();if(!d.seen){d.seen=true;save();openAvatar()}else d.lv==null?openNivel():openMapa()};
 
 /* ---- Avatar ---- */
-const GROUPS=[["hat","Sombreros"],["glasses","Lentes"],["collar","Collar"],["extra","Accesorios"]];
+const GROUPS=[["raza","Elige tu perrito"],["hat","Sombreros"],["glasses","Lentes"],["collar","Collar"],["extra","Accesorios"]];
 function openAvatar(){const d=P();$("#avNm").textContent=U().n;
  const draw=()=>{$("#avBig").innerHTML=AV.svg(d.av,"happy");
   $("#avOpts").innerHTML=GROUPS.map(([g,t])=>`<div class="optg"><h3>${t}</h3><div class="opts2">${AV.OPTS[g].map(([v,l])=>{const lock=(LOCKED[g]||[]).includes(v)&&!d.unl.includes(g+":"+v);const prev={...d.av,[g]:v};return `<button data-g="${g}" data-v="${v}" aria-pressed="${d.av[g]===v}" ${lock?"disabled":""}><span class="th">${AV.svg(prev,"calm")}</span>${lock?"🔒 ":""}${l}</button>`}).join("")}</div></div>`).join("")};
@@ -462,7 +519,7 @@ function openMapa(){const d=P(),l=d.lv,L=LV[l];document.documentElement.style.se
  const B=$("#mbody");
  if(curTab==="textos"){B.innerHTML=[0,1,2,3,4].map(b=>{const ts=L.T.slice(b*10,b*10+10);if(!ts.length)return "";const nq=ts[0].Q.length;
   return `<div class="blk"><h3>Bloque ${b+1} · textos ${b*10+1} a ${b*10+ts.length}</h3><span class="chip">${nq} preguntas · avanzas con ${need(nq)} correctas</span></div><div class="tiles">${ts.map((T,k)=>{const t=b*10+k,m=d.m[l+"-"+t],op=isOpen(d,l,t);return `<button class="tile${m&&m.ok?" ok":""}" data-t="${t}" ${op?"":"disabled"}><span class="n">Texto ${t+1}${m?" · récord "+m.b+" pts":""}</span><span class="t">${op?esc(T.t):"🔒 Bloqueado"}</span><span class="g">${op?esc(T.g)+" · "+words(T)+" palabras":"Aprueba el texto "+t+" con 80%"}</span><span class="stars">${st(m?m.s:0)}</span></button>`}).join("")}</div>`}).join("")}
- if(curTab==="salas"){B.innerHTML=L.R.length?`<p class="sub">La sala 1 está abierta. Las siguientes se abren al aprobar 10, 20, 30 y 40 textos. Cada sala superada te regala una insignia y un accesorio para tu avatar.</p><div class="rooms">${L.R.map((R,r)=>{const g=GEN[R.g]||["", "#eee",""],op=roomOpen(d,l,r),rr=d.r[l+"-"+r];return `<button class="room" data-r="${r}" ${op?"":"disabled"} style="background:${g[1]}"><span class="gen">${g[2]} ${g[0]}</span><h3>${op?esc(R.t):"🔒 Sala "+(r+1)}</h3><span>${op?(R.C.length+" candados"):"Se abre con "+(10*r)+" textos aprobados"}</span><span>${rr&&rr.done?"✅ Superada · récord "+rr.b+" pts":""}</span></button>`}).join("")}</div>`:`<p class="sub">Las escape rooms de este nivel estarán disponibles pronto.</p>`}
+ if(curTab==="salas"){B.innerHTML=L.R.length?`<p class="sub">La sala 1 está abierta. ${L.R.length>1?`Se abre una sala nueva cada ${rstep(l)} textos aprobados. `:""}Cada sala superada te regala una insignia y un accesorio para tu avatar.</p><div class="rooms">${L.R.map((R,r)=>{const g=GEN[R.g]||["", "#eee",""],op=roomOpen(d,l,r),rr=d.r[l+"-"+r];return `<button class="room" data-r="${r}" ${op?"":"disabled"} style="background:${g[1]}"><span class="gen">${g[2]} ${g[0]}</span><h3>${op?esc(R.t):"🔒 Sala "+(r+1)}</h3><span>${op?(R.C.length+" candados"):"Se abre con "+(rstep(l)*r)+" textos aprobados"}</span><span>${rr&&rr.done?"✅ Superada · récord "+rr.b+" pts":""}</span></button>`}).join("")}</div>`:`<p class="sub">Las escape rooms de este nivel estarán disponibles pronto.</p>`}
  if(curTab==="voc"){const g=[["ctx","Vocabulario en contexto","Lee una oración de tus textos y elige qué significa la palabra destacada.","8 preguntas"],["sig","Palabra y definición","Une cada palabra con su significado.","5 parejas"],["sin","Sinónimos","Une cada palabra con una de significado parecido.","5 parejas"],["ant","Antónimos","Elige la palabra de significado contrario. ¡Cuidado con los sinónimos!","6 preguntas"]];
   B.innerHTML=`<p class="sub">Todas las palabras vienen de los textos de ${esc(L.n)}.</p><div class="gcards">${g.map(([k,t,x,n])=>{const r=d.x["v"+l+"-"+k];return `<button class="gcard" data-g="${k}"><h3>${t}</h3><p>${x}</p><p>${n}${r?" · récord "+r.b+" pts":""}</p><span class="stars">${st(r?r.s:0)}</span></button>`}).join("")}</div>`}
  if(curTab==="ort"){const r=d.x["o"+l];B.innerHTML=`<div class="gcards"><button class="gcard" data-g="ort"><h3>Escribe sin errores</h3><p>Completa 10 oraciones de tus textos eligiendo la palabra bien escrita: tildes, b/v, c/s/z, g/j, h, ll/y.</p><p>10 preguntas${r?" · récord "+r.b+" pts":""}</p><span class="stars">${st(r?r.s:0)}</span></button></div>`}
@@ -517,7 +574,7 @@ function endText(){const d=P(),n=G.Q.length,ac=G.ok,pc=ac/n,ok=ac>=need(n),k=G.l
  $("#res").innerHTML=`<div class="top2"><div>${AV.svg(d.av,ok?(s===3?"party":"star"):"sad")}</div><div><div class="big">${st(s)}</div><h2>${ok?(s===3?"¡Perfecto!":"¡Texto aprobado!"):"Casi, ¡inténtalo otra vez!"}</h2><p class="sub">${esc(G.L.n)} · Texto ${G.t+1}: ${G.T.t}</p></div></div>
  <div class="nums"><div><b>${ac}/${n}</b>correctas</div><div><b>${G.sc}</b>puntos</div><div><b>${after}</b>puntaje total${after>before?` (+${after-before})`:""}</div></div>
  ${ok&&!wasOk&&!last?`<div class="tip">🔓 <b>¡Desbloqueaste el texto ${G.t+2}!</b></div>`:""}${!ok?`<div class="tip">🔒 Necesitas al menos <b>${need(n)} de ${n}</b> (80%) para abrir el texto siguiente.</div>`:""}
- ${ok&&!wasOk&&(nPassed(d,G.l)%10===0)&&G.L.R[nPassed(d,G.l)/10]?`<div class="tip">🗝️ <b>¡Se abrió una nueva escape room!</b></div>`:""}
+ ${ok&&!wasOk&&(nPassed(d,G.l)%rstep(G.l)===0)&&G.L.R[nPassed(d,G.l)/rstep(G.l)]?`<div class="tip">🗝️ <b>¡Se abrió una nueva escape room!</b></div>`:""}
  ${rkA!==rkB?`<div class="tip">🎖️ <b>¡Subiste de rango!</b> Ahora eres «${rkA}».</div>`:""}
  ${Object.entries(G.res).filter(([,v])=>v[1]).map(([x,v])=>`<div class="row"><span>${SK[x][0]}</span><div class="tr"><i style="width:${v[0]/v[1]*100}%;background:${SK[x][1]}"></i></div><span>${v[0]}/${v[1]}</span></div>`).join("")}
  ${weak?`<div class="tip"><b>Para mejorar en ${SK[weak[0]][0].slice(3)}:</b> ${tips[weak[0]]}</div>`:""}
@@ -530,19 +587,12 @@ function endText(){const d=P(),n=G.Q.length,ac=G.ok,pc=ac/n,ok=ac>=need(n),k=G.l
 /* ================= Escape rooms ================= */
 let S;
 const plain=s=>s.toUpperCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-ZÑ]/g,"");
-function startSala(l,r){const R=LV[l].R[r];S={l,r,R,li:0,lives:3,sc:0,done:[],ord:[],code:plain(R.clave)};log("Escape room iniciada",{texto:R.t});drawSala()}
+function startSala(l,r){const R=LV[l].R[r];S={l,r,R,li:0,lives:3,sc:0,done:[],ord:[],code:plain(R.clave)};if(R.tablero)startBoard();log("Escape room iniciada",{texto:R.t});drawSala()}
 function sceneOf(c){return S.R.E[c.e]||S.R.E[0]}
-function drawSala(msg,m){const R=S.R,g=GEN[R.g]||["","#eee",""],c=R.C[S.li],E=c?sceneOf(c):null,d=P();
+function drawSala(msg,m){if(S.R.tablero)return drawBoard(msg,m);const R=S.R,g=GEN[R.g]||["","#eee",""],c=R.C[S.li],E=c?sceneOf(c):null,d=P();
  const doors=R.C.map((_,i)=>`<span class="${S.done[i]?"open":""} ${i===S.li?"now":""}">${S.done[i]?S.code[i]||"✓":"🔒"}</span>`).join("");
- let lock="";
- if(c){const kind={lec:"📖 Lectura",ord:"🔢 Ordenar los hechos",voc:"🔤 Vocabulario",ort:"✏️ Ortografía"}[c.k]||"Candado";
-  if(c.k==="ord"){const left=S.oItems||(S.oItems=shuffle(c.items.map((t,i)=>({t,i}))));
-   lock=`<span class="chip">${kind}${c.sub?" · "+esc(c.sub):""}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">${c.q}</h3><p class="sub" style="margin:0">Toca los hechos en el orden en que ocurren.</p><ol class="ordout">${S.ord.map(i=>`<li>${c.items[i]}</li>`).join("")}</ol><div class="ordsel">${left.map(x=>`<button data-o="${x.i}" ${S.ord.includes(x.i)?"disabled":""}>${x.t}</button>`).join("")}</div><div class="acts"><button class="ghost" id="oUndo">Deshacer</button><button class="go" id="oChk" ${S.ord.length<c.items.length?"disabled":""}>Comprobar</button></div>`}
-  else if(c.k==="ort"){const sc=strip(E.P.join(" "));const cx=ctxIn(sc,c.w);S.oOpts=S.oOpts||shuffle([c.w,...shuffle(variants(c.w)).slice(0,3)]);
-   lock=`<span class="chip">${kind}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">Elige la palabra bien escrita</h3><div class="sentence">${cx?blankHTML(cx,c.w):"______"}</div><div class="opts">${S.oOpts.map((o,i)=>`<button class="opt" data-w="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>`}
-  else{S.mOpts=S.mOpts||shuffle(c.o);lock=`<span class="chip">${kind}${c.sub?" · "+esc(c.sub):""}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">${c.q}</h3><div class="opts">${S.mOpts.map((o,i)=>`<button class="opt" data-m="${i}"><b>${"ABCD"[i]}</b><span>${o[0]}</span></button>`).join("")}</div>`}
-  lock+=`<div id="sfb"></div>`}
- else lock=`<span class="chip">🗝️ Puerta final</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:20px;margin:8px 0">Escribe la palabra clave para escapar</h3><p class="sub" style="margin:0">Estas son las letras que reuniste, desordenadas. Pista: ${esc(R.pista||"está relacionada con la historia")}.</p><div class="code">${shuffle([...S.code]).map(x=>`<span>${x}</span>`).join("")}</div><form id="fCode"><input class="codein" id="codeIn" autocomplete="off" aria-label="Palabra clave"><div class="acts"><button class="go y" type="submit">Abrir la puerta</button></div></form><div id="sfb"></div>`;
+ let lock=c?buildLock(c,E):"";
+ if(!c)lock=`<span class="chip">🗝️ Puerta final</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:20px;margin:8px 0">Escribe la palabra clave para escapar</h3><p class="sub" style="margin:0">Estas son las letras que reuniste, desordenadas. Pista: ${esc(R.pista||"está relacionada con la historia")}.</p><div class="code">${shuffle([...S.code]).map(x=>`<span>${x}</span>`).join("")}</div><form id="fCode"><input class="codein" id="codeIn" autocomplete="off" aria-label="Palabra clave"><div class="acts"><button class="go y" type="submit">Abrir la puerta</button></div></form><div id="sfb"></div>`;
  const sceneHTML=E?`<h3>${esc(E.t)}</h3><p class="sub" style="margin:0 0 8px;font-size:14px">📝 ${words(E)} palabras</p>${E.P.map(p=>`<p>${p}</p>`).join("")}`:`<h3>La salida</h3><p>${R.fin||"La última puerta brilla frente a ti."}</p>`;
  $("#sbody").innerHTML=`<div class="sroom" style="background:${g[1]}"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><span class="chip" style="background:#fff">${g[2]} ${g[0]}</span><h2 style="font-size:clamp(26px,4vw,36px);margin-top:4px">${esc(R.t)}</h2></div><div style="display:flex;gap:10px;align-items:center"><span class="hearts">${"♥".repeat(S.lives)}${"♡".repeat(3-S.lives)}</span><span class="chip" style="background:#fff">${S.sc} pts</span><button class="ghost" id="sQuit" style="background:#fff">Salir</button></div></div>
  <div class="doors">${doors}<span style="background:var(--amar)">🚪</span></div>
@@ -550,16 +600,70 @@ function drawSala(msg,m){const R=S.R,g=GEN[R.g]||["","#eee",""],c=R.C[S.li],E=c?
  <div class="sgrid"><div class="scene">${sceneHTML}</div><div><div class="coach" style="margin-bottom:10px"><div id="sAv"></div><div class="bubble" id="sB">${esc(msg||"Lee la escena y abre el candado.")}</div></div><div class="lock">${lock}</div></div></div></div>`;
  $("#sAv").innerHTML=AV.svg(d.av,m||"calm");
  $("#sQuit").onclick=()=>{curTab="salas";openMapa()};
- if(c&&c.k==="ord"){document.querySelectorAll(".ordsel button").forEach(b=>b.onclick=()=>{S.ord.push(+b.dataset.o);drawSala(msg,"think")});$("#oUndo").onclick=()=>{S.ord.pop();drawSala(msg,"think")};$("#oChk").onclick=()=>{const ok=S.ord.every((v,i)=>v===i);lockResult(ok,c,ok?"":"El orden correcto era: "+c.items.map((t,i)=>(i+1)+". "+t).join(" · "))}}
- if(c&&c.k==="ort")document.querySelectorAll("#sbody .opt[data-w]").forEach(b=>b.onclick=()=>{const o=S.oOpts[+b.dataset.w],ok=o===c.w;markOpts("[data-w]",i=>S.oOpts[i]===c.w,b,ok);lockResult(ok,c,ok?"":"Se escribe «"+c.w+"». "+explain(c.w,o))});
- if(c&&c.k!=="ord"&&c.k!=="ort")document.querySelectorAll("#sbody .opt[data-m]").forEach(b=>b.onclick=()=>{const o=S.mOpts[+b.dataset.m],ok=o[1]==="K";markOpts("[data-m]",i=>S.mOpts[i][1]==="K",b,ok);lockResult(ok,c)});
+ if(c)bindLock(c,msg);
  if(!c)$("#fCode").onsubmit=e=>{e.preventDefault();const v=plain($("#codeIn").value);if(v===S.code)winSala();else{S.lives--;if(S.lives<=0)return loseSala();drawSala("Esa no es la palabra. Mira bien las letras.","serious")}};
  show("sala")}
+
+/* ---- Escape room tipo juego de mesa (dado, casillas y candados) ---- */
+const SPECIAL={star:["⭐","+5 puntos"],clover:["🍀","lanza otra vez"],wind:["🌀","retrocede 1 casilla"],heart:["💗","recupera una vida"]};
+function boardOf(R){const L=R.C.length,sq=[{t:"start"}],kinds=["star","wind","clover","heart"];
+ for(let i=0;i<L;i++){for(let k=1;k<=3;k++){const sp=(k===2)?kinds[(i+R.t.length)%4]:null;sq.push(sp?{t:"sp",sp}:{t:"path"})}sq.push({t:"lock",i})}
+ sq.push({t:"path"},{t:"path"},{t:"door"});return sq}
+const lockPos=(B,i)=>i<0?0:B.findIndex(s=>s.t==="lock"&&s.i===i);
+function startBoard(){S.B=boardOf(S.R);S.pos=0;S.phase="roll";S.die=null}
+const DIE=["⚀","⚁","⚂","⚃","⚄","⚅"];
+function drawBoard(msg,m){const R=S.R,g=GEN[R.g]||["","#eee",""],d=P(),B=S.B||(startBoard(),S.B);
+ const c=R.C[S.li],E=c?sceneOf(c):null;
+ const order=[];for(let r=0;r*8<B.length;r++){const row=[];for(let k=0;k<8;k++){const i=r*8+k;row.push(i<B.length?i:-1)}if(r%2)row.reverse();order.push(...row)}
+ const cell=i=>{if(i<0)return `<div></div>`;const s=B[i];let cls="sq",ic="";
+  if(s.t==="start"){cls+=" startq";ic="🏁"}else if(s.t==="door"){cls+=" doorq";ic="🚪"}
+  else if(s.t==="lock"){cls+=" lockq"+(S.done[s.i]?" open":"");ic=S.done[s.i]?(S.code[s.i]||"✓"):"🔒"}
+  else if(s.t==="sp")ic=SPECIAL[s.sp][0];
+  return `<div class="${cls}${i===S.pos?" here":""}" title="Casilla ${i}"><small>${i}</small>${i===S.pos?`<div class="tok">${AV.svg(d.av,m||"calm")}</div>`:ic}</div>`};
+ let panel="";
+ if(S.phase==="lock"&&c)panel=`<div class="lock">${buildLock(c,E)}</div>`;
+ else if(S.phase==="door")panel=`<div class="lock"><span class="chip">🗝️ Puerta final</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:20px;margin:8px 0">Escribe la palabra clave para escapar</h3><p class="sub" style="margin:0">Letras reunidas, desordenadas. Pista: ${esc(R.pista||"está relacionada con la historia")}.</p><div class="code">${shuffle([...S.code]).map(x=>`<span>${x}</span>`).join("")}</div><form id="fCode"><input class="codein" id="codeIn" autocomplete="off" aria-label="Palabra clave"><div class="acts"><button class="go y" type="submit">Abrir la puerta</button></div></form><div id="sfb"></div></div>`;
+ else panel=`<div class="dicebox"><div class="die" id="die">${S.die?DIE[S.die-1]:"🎲"}</div><div style="flex:1;min-width:160px"><b>${S.li<R.C.length?`Próximo candado: ${S.li+1} de ${R.C.length}`:"¡Todos los candados abiertos! Avanza hasta la puerta"}</b><p class="sub" style="margin:4px 0 8px;font-size:14px">El avatar se detiene en cada candado cerrado.</p><button class="go y" id="roll">Lanzar el dado</button></div></div>`;
+ const sceneHTML=E?`<h3>${esc(E.t)}</h3><p class="sub" style="margin:0 0 8px;font-size:14px">📝 ${words(E)} palabras · lee para abrir el candado ${S.li+1}</p>${E.P.map(p=>`<p>${p}</p>`).join("")}`:`<h3>La salida</h3><p>${R.fin||"La última puerta brilla frente a ti."}</p>`;
+ $("#sbody").innerHTML=`<div class="sroom" style="background:${g[1]}"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center"><div><span class="chip" style="background:#fff">${g[2]} ${g[0]} · 🎲 juego de mesa</span><h2 style="font-size:clamp(26px,4vw,36px);margin-top:4px">${esc(R.t)}</h2></div><div style="display:flex;gap:10px;align-items:center"><span class="hearts">${"♥".repeat(S.lives)}${"♡".repeat(Math.max(0,3-S.lives))}</span><span class="chip" style="background:#fff">${S.sc} pts</span><button class="ghost" id="sQuit" style="background:#fff">Salir</button></div></div>
+ ${S.pos===0&&S.li===0&&R.intro?`<div class="scene" style="margin:10px 0 0"><b>Misión:</b> ${R.intro}</div>`:""}
+ <div class="bwrap"><div><div class="board">${order.map(cell).join("")}</div><div class="legend"><span>🏁 Salida</span><span>🔒 Candado</span><span>⭐ +5 pts</span><span>🍀 Lanza otra vez</span><span>🌀 Retrocede 1</span><span>💗 Recupera una vida</span><span>🚪 Puerta final</span></div></div>
+ <div class="bside"><div class="coach"><div id="sAv"></div><div class="bubble" id="sB">${esc(msg||"¡Lanza el dado y avancemos!")}</div></div>${panel}<div class="scene">${sceneHTML}</div></div></div></div>`;
+ $("#sAv").innerHTML=AV.svg(d.av,m||"calm");
+ $("#sQuit").onclick=()=>{curTab="salas";openMapa()};
+ if(S.phase==="lock"&&c)bindLock(c,msg);
+ if(S.phase==="door")$("#fCode").onsubmit=e=>{e.preventDefault();const v=plain($("#codeIn").value);if(v===S.code)winSala();else{S.lives--;if(S.lives<=0)return loseSala();drawBoard("Esa no es la palabra. Mira bien las letras.","serious")}};
+ if($("#roll"))$("#roll").onclick=rollDie;
+ show("sala")}
+function rollDie(){const b=$("#roll");if(b)b.disabled=true;const die=$("#die");let n=0;
+ const spin=setInterval(()=>{die.textContent=DIE[Math.floor(Math.random()*6)];if(++n>6){clearInterval(spin);go()}},70);die.classList.add("roll");
+ const go=()=>{const v=1+Math.floor(Math.random()*6);S.die=v;die.textContent=DIE[v-1];
+  const B=S.B,stop=S.li<S.R.C.length?lockPos(B,S.li):B.length-1,target=Math.min(S.pos+v,stop);
+  const step=()=>{if(S.pos<target){S.pos++;drawBoard("¡Avanzamos!","happy");setTimeout(step,230)}else land()};setTimeout(step,250)}}
+function land(){const B=S.B,s=B[S.pos];
+ if(s.t==="lock"){S.phase="lock";S.ord=[];S.oItems=null;S.oOpts=null;S.mOpts=null;return drawBoard("¡Un candado! Lee la escena y respóndelo.","think")}
+ if(s.t==="door"){S.phase="door";return drawBoard("¡Llegamos a la puerta! Escribe la palabra clave.","star")}
+ if(s.t==="sp"){const sp=s.sp;
+  if(sp==="star"){S.sc+=5;pop("⭐ +5");return drawBoard("¡Una estrella! Ganamos 5 puntos.","star")}
+  if(sp==="clover")return drawBoard("¡Trébol de la suerte! Lanza otra vez.","happy");
+  if(sp==="heart"){if(S.lives<3){S.lives++;pop("💗 +1 vida");return drawBoard("¡Recuperamos una vida!","happy")}return drawBoard("Tenemos todas las vidas. ¡Sigamos!","calm")}
+  if(sp==="wind"){S.pos=Math.max(lockPos(B,S.li-1)+1,S.pos-1);return drawBoard("¡Un remolino nos empujó hacia atrás!","serious")}}
+ drawBoard("Lanza otra vez.","calm")}
+function buildLock(c,E){let lock="";const kind={lec:"📖 Lectura",ord:"🔢 Ordenar los hechos",voc:"🔤 Vocabulario",ort:"✏️ Ortografía"}[c.k]||"Candado";
+  if(c.k==="ord"){const left=S.oItems||(S.oItems=shuffle(c.items.map((t,i)=>({t,i}))));
+   lock=`<span class="chip">${kind}${c.sub?" · "+esc(c.sub):""}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">${c.q}</h3><p class="sub" style="margin:0">Toca los hechos en el orden en que ocurren.</p><ol class="ordout">${S.ord.map(i=>`<li>${c.items[i]}</li>`).join("")}</ol><div class="ordsel">${left.map(x=>`<button data-o="${x.i}" ${S.ord.includes(x.i)?"disabled":""}>${x.t}</button>`).join("")}</div><div class="acts"><button class="ghost" id="oUndo">Deshacer</button><button class="go" id="oChk" ${S.ord.length<c.items.length?"disabled":""}>Comprobar</button></div>`}
+  else if(c.k==="ort"){const sc=strip(E.P.join(" "));const cx=ctxIn(sc,c.w);S.oOpts=S.oOpts||shuffle([c.w,...shuffle(variants(c.w)).slice(0,3)]);
+   lock=`<span class="chip">${kind}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">Elige la palabra bien escrita</h3><div class="sentence">${cx?blankHTML(cx,c.w):"______"}</div><div class="opts">${S.oOpts.map((o,i)=>`<button class="opt" data-w="${i}"><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>`}
+  else{S.mOpts=S.mOpts||shuffle(c.o);lock=`<span class="chip">${kind}${c.sub?" · "+esc(c.sub):""}</span><h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">${c.q}</h3><div class="opts">${S.mOpts.map((o,i)=>`<button class="opt" data-m="${i}"><b>${"ABCD"[i]}</b><span>${o[0]}</span></button>`).join("")}</div>`}
+  lock+=`<div id="sfb"></div>`;return lock}
+function bindLock(c,msg){if(c&&c.k==="ord"){document.querySelectorAll(".ordsel button").forEach(b=>b.onclick=()=>{S.ord.push(+b.dataset.o);drawSala(msg,"think")});$("#oUndo").onclick=()=>{S.ord.pop();drawSala(msg,"think")};$("#oChk").onclick=()=>{const ok=S.ord.every((v,i)=>v===i);lockResult(ok,c,ok?"":"El orden correcto era: "+c.items.map((t,i)=>(i+1)+". "+t).join(" · "))}}
+ if(c&&c.k==="ort")document.querySelectorAll("#sbody .opt[data-w]").forEach(b=>b.onclick=()=>{const o=S.oOpts[+b.dataset.w],ok=o===c.w;markOpts("[data-w]",i=>S.oOpts[i]===c.w,b,ok);lockResult(ok,c,ok?"":"Se escribe «"+c.w+"». "+explain(c.w,o))});
+ if(c&&c.k!=="ord"&&c.k!=="ort")document.querySelectorAll("#sbody .opt[data-m]").forEach(b=>b.onclick=()=>{const o=S.mOpts[+b.dataset.m],ok=o[1]==="K";markOpts("[data-m]",i=>S.mOpts[i][1]==="K",b,ok);lockResult(ok,c)});}
 function markOpts(sel,isK,b,ok){document.querySelectorAll("#sbody .opt"+sel).forEach((x,i)=>{x.disabled=true;if(isK(i))x.classList.add("ok")});if(!ok)b.classList.add("bad")}
 function lockResult(ok,c,extra){if(ok){S.sc+=15;S.done[S.li]=true;pop("¡Candado abierto! +15")}else{S.lives--}
  const box=$("#sfb");box.innerHTML=`<div class="fb"><h4>${ok?"🔓 ¡Candado abierto! Letra: "+(S.code[S.li]||""):"❌ El candado no cedió"}</h4>${extra?`<p style="margin:0 0 6px">${esc(extra)}</p>`:""}<p style="margin:0">${c.w&&c.k!=="ort"?c.w:""}</p></div><button class="go" id="sNext" style="margin-top:10px">${ok?"Siguiente →":S.lives>0?"Intentar de nuevo":"Ver qué pasó"}</button>`;
  $("#sAv").innerHTML=AV.svg(P().av,ok?"happy":"serious");$("#sB").textContent=ok?"¡Lo logramos! Una letra más para la clave.":S.lives>0?"Uy, perdimos una vida. Lee otra vez con calma.":"Nos quedamos sin vidas…";
- $("#sNext").onclick=()=>{if(!ok&&S.lives<=0)return loseSala();S.ord=[];S.oItems=null;S.oOpts=null;S.mOpts=null;if(ok)S.li++;drawSala(ok?"¡Sigamos!":"Otra oportunidad. ¡Tú puedes!",ok?"calm":"think")};$("#sNext").focus({preventScroll:true})}
+ $("#sNext").onclick=()=>{if(!ok&&S.lives<=0)return loseSala();S.ord=[];S.oItems=null;S.oOpts=null;S.mOpts=null;if(ok)S.li++;if(S.R.tablero){S.phase="roll";if(!ok)S.pos=Math.max(lockPos(S.B,S.li-1)+1,S.pos-2);return drawBoard(ok?"¡Candado abierto! Lanza el dado.":"Retrocedemos 2 casillas. ¡Vuelve a intentarlo!",ok?"happy":"think")}drawSala(ok?"¡Sigamos!":"Otra oportunidad. ¡Tú puedes!",ok?"calm":"think")};$("#sNext").focus({preventScroll:true})}
 function loseSala(){log("Escape room",{texto:S.R.t,puntos:S.sc,resultado:"Sin vidas en el candado "+(S.li+1)});
  $("#sbody").innerHTML=`<div class="res" style="--c:#fbd3de"><div class="top2"><div>${AV.svg(P().av,"sad")}</div><div><h2>Nos quedamos sin vidas</h2><p class="sub">Llegaste al candado ${S.li+1} de ${S.R.C.length}. La sala se reinicia, pero ya conoces la historia. ¡Vamos otra vez!</p></div></div><div class="acts"><button class="go" id="sRe">Reintentar</button><button class="ghost" id="sOut">Volver al mapa</button></div></div>`;
  $("#sRe").onclick=()=>startSala(S.l,S.r);$("#sOut").onclick=()=>{curTab="salas";openMapa()}}
@@ -627,6 +731,101 @@ function wEnd(){const d=P(),n=WG.items.length,pairs=WG.mode==="sig"||WG.mode==="
  $("#wbox").onclick=null;$("#wbox").innerHTML=`<div class="big">${st(s)}</div><h2>${s===3?"¡Excelente!":s?"¡Bien hecho!":"Sigue practicando"}</h2><div class="nums"><div><b>${WG.sc}</b>puntos</div><div><b>${pairs?WG.err:WG.ok+"/"+n}</b>${pairs?"errores":"correctas"}</div><div><b>${total(d)}</b>puntaje total${total(d)>before?` (+${total(d)-before})`:""}</div></div>${r&&WG.sc>r.b?`<div class="tip">🏆 <b>¡Nuevo récord!</b></div>`:""}${list}<div class="acts"><button class="go" id="wagain">Jugar otra vez</button><button class="ghost" id="wback">Volver al mapa</button></div>`;
  $("#wagain").onclick=()=>startWord(WG.l,WG.mode);$("#wback").onclick=()=>{curTab=WG.mode==="ort"?"ort":"voc";openMapa()}}
 
+
+/* ================= Multijugador: salas de 2 a 10 jugadores ================= */
+let MG={};
+const rngOf=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffleR=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function gstop(){clearInterval(MG.poll);MG.poll=null}
+function openGrupo(){gstop();const d=P();
+ if(!cloud()){$("#gbody").innerHTML=`<h2>👥 Jugar en grupo</h2><div class="card" style="margin-top:12px"><p style="margin:0">Para jugar en grupo, el juego tiene que estar conectado a la planilla de Google de la creadora (archivo <b>configuracion.js</b>). Pídele a tu profesora que lo active.</p></div>`;return show("grupo")}
+ if(!navigator.onLine){$("#gbody").innerHTML=`<h2>👥 Jugar en grupo</h2><div class="card" style="margin-top:12px"><p style="margin:0">📴 Para jugar en grupo se necesita internet. Conéctate y vuelve a intentarlo.</p></div>`;return show("grupo")}
+ const lv=d.lv!=null?d.lv:0;
+ $("#gbody").innerHTML=`<h2>👥 Jugar en grupo</h2><p class="sub">De 2 a 10 jugadores al mismo tiempo, cada uno desde su dispositivo.</p>
+ <div class="gcards"><div class="gcard" style="--c:#d9ccfb"><h3>Crear una sala</h3><p>Tú eliges el modo y el nivel. Recibirás un código para compartir.</p>
+  <div class="radios"><label><input type="radio" name="gmodo" value="carrera" checked>🏁 Carrera de lectura</label><label><input type="radio" name="gmodo" value="tablero">🎲 Tablero compartido</label></div>
+  <p class="sub" style="margin:0 0 4px;font-size:14px" id="gmdesc"></p>
+  <select class="gsel" id="glv" aria-label="Nivel">${LV.map((L,i)=>`<option value="${i}" ${i===lv?"selected":""}>${esc(L.n)}</option>`).join("")}</select>
+  <div class="acts"><button class="go y" id="gcrear">Crear sala</button></div></div>
+ <div class="gcard" style="--c:#bfebd3"><h3>Unirme a una sala</h3><p>Escribe el código que te compartieron.</p><input class="gin" id="gcode" maxlength="5" autocomplete="off" aria-label="Código de la sala"><div class="acts"><button class="go alt" id="gunir">Unirme</button></div></div></div>
+ <p class="msg" id="gmsg" role="status"></p>`;
+ const desc=()=>{$("#gmdesc").textContent=document.querySelector('[name=gmodo]:checked').value==="carrera"?"Todos leen el mismo texto y responden sus preguntas. Gana quien acierta más y más rápido.":"Por turnos, cada jugador lanza el dado, avanza y responde un desafío de vocabulario u ortografía. Gana quien llega primero a la casilla 30."};
+ document.querySelectorAll('[name=gmodo]').forEach(r=>r.onchange=desc);desc();
+ $("#gcrear").onclick=async()=>{$("#gmsg").textContent="Creando la sala…";const r=await api("sala_crear",{n:U().n,h:U().h,av:P().av,modo:document.querySelector('[name=gmodo]:checked').value,lv:+$("#glv").value});gjoined(r)};
+ $("#gunir").onclick=async()=>{const code=$("#gcode").value.trim().toUpperCase();if(code.length!==5)return $("#gmsg").textContent="El código tiene 5 caracteres.";$("#gmsg").textContent="Entrando…";const r=await api("sala_unirse",{code,n:U().n,h:U().h,av:P().av});gjoined(r)};
+ show("grupo")}
+function gjoined(r){if(!r||!r.ok)return $("#gmsg").textContent=(r&&r.error)||"No se pudo conectar. Revisa tu internet.";
+ MG={code:r.sala.code,tk:r.tk,sala:r.sala,v:0,loc:{}};gpoll();MG.poll=setInterval(gpoll,2000);grender()}
+async function gpoll(){if(!MG.code)return;const r=await api("sala_estado",{code:MG.code});if(!r)return;
+ if(!r.ok){gstop();$("#gbody").innerHTML=`<div class="card"><p>${esc(r.error||"La sala terminó.")}</p><button class="go" id="gvolver">Volver</button></div>`;$("#gvolver").onclick=openGrupo;return}
+ if(r.sala.v!==MG.sala.v){MG.sala=r.sala;grender()}}
+async function gact(a,x){const r=await api(a,{code:MG.code,tk:MG.tk,...x});if(r&&r.sala){MG.sala=r.sala;grender()}else if(r&&r.error)pop(r.error);return r}
+const yoN=()=>U().n,soyHost=()=>keyOf(MG.sala.host)===keyOf(yoN());
+const meJ=()=>MG.sala.jugadores.find(j=>keyOf(j.n)===keyOf(yoN()))||{};
+function gRank(s){const js=s.jugadores.slice().sort((a,b)=>b.pts-a.pts||b.pos-a.pos);const nq=s.modo==="carrera"&&s.t!=null?LV[s.lv].T[s.t].Q.length:s.meta;
+ return `<div class="rank">${js.map((j,i)=>`<div class="r"><span>${["🥇","🥈","🥉"][i]||i+1}</span><span>${AV.svg(j.av,j.fin||s.ganador===j.n?"happy":"calm")}</span><span>${esc(j.n)}${keyOf(j.n)===keyOf(yoN())?" (tú)":""}<div class="bar"><i style="width:${(s.modo==="carrera"?j.resp/nq:j.pos/s.meta)*100}%"></i></div></span><span>${j.pts} pts</span></div>`).join("")}</div>`}
+function grender(){const s=MG.sala;if(!s)return;document.documentElement.style.setProperty("--c",LV[s.lv].c);
+ const head=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><div><span class="chip">${s.modo==="carrera"?"🏁 Carrera de lectura":"🎲 Tablero compartido"} · ${esc(LV[s.lv].n)}</span><h2 style="margin-top:6px">Sala <span class="gcode" style="font-size:inherit;padding:0 12px">${s.code}</span></h2></div><button class="ghost" id="gsalir">Salir de la sala</button></div>`;
+ let body="";
+ if(s.estado==="espera"){
+  body=`<p class="sub">Comparte el código <b>${s.code}</b>: tus compañeros deben tocar «👥 En grupo» y luego «Unirme a una sala». (${s.jugadores.length} de 10 jugadores)</p>
+  <div class="plist">${s.jugadores.map(j=>`<div class="pcard">${keyOf(j.n)===keyOf(s.host)?'<span class="crown">👑</span>':""}${AV.svg(j.av,"happy")}${esc(j.n)}</div>`).join("")}</div>
+  ${soyHost()?`${s.modo==="carrera"?`<label style="font-weight:800">Texto para la carrera</label><br><select class="gsel" id="gtxt"><option value="-1">Al azar (textos 1 a 20)</option>${LV[s.lv].T.map((T,i)=>`<option value="${i}">Texto ${i+1}: ${esc(T.t)} (${T.Q.length} preguntas)</option>`).join("")}</select>`:""}
+   <div class="acts"><button class="go y" id="gempezar" ${s.jugadores.length<2?"disabled":""}>${s.jugadores.length<2?"Esperando a otro jugador…":"¡Empezar la partida!"}</button></div>`:`<div class="bubble">Esperando a que ${esc(s.host)} comience la partida…</div>`}`}
+ else if(s.estado==="jugando"&&s.modo==="carrera")body=gCarrera(s);
+ else if(s.estado==="jugando"&&s.modo==="tablero")body=gTablero(s);
+ else body=gFin(s);
+ $("#gbody").innerHTML=head+body;
+ $("#gsalir").onclick=async()=>{gstop();await api("sala_salir",{code:MG.code,tk:MG.tk});MG={};openGrupo()};
+ if($("#gempezar"))$("#gempezar").onclick=()=>{let t=null;if(s.modo==="carrera"){t=+$("#gtxt").value;if(t<0)t=Math.floor(Math.random()*Math.min(20,LV[s.lv].T.length))}gact("sala_empezar",{t})};
+ if(s.estado==="jugando"&&s.modo==="carrera")gCarreraBind(s);
+ if(s.estado==="jugando"&&s.modo==="tablero")gTableroBind(s);
+ if($("#gotra"))$("#gotra").onclick=()=>{gstop();api("sala_salir",{code:MG.code,tk:MG.tk});MG={};openGrupo()};
+ if($("#grupo").classList.contains("hide"))show("grupo")}
+/* ---- Carrera de lectura ---- */
+function gCarrera(s){const T=LV[s.lv].T[s.t],L=MG.loc;
+ if(L.t!==s.t){L.t=s.t;L.qi=meJ().resp||0;L.Q=T.Q.map(q=>({...q,o:shuffle(q.o)}));L.ans=null;L.t0=Date.now()}
+ const me=meJ(),q=L.Q[L.qi];
+ let qhtml;
+ if(me.fin||L.qi>=L.Q.length)qhtml=`<div class="qcard"><h3>¡Terminaste! Acertaste ${me.ok} de ${L.Q.length}.</h3><p class="sub" style="margin:0">Espera a que terminen los demás.</p></div>`;
+ else qhtml=`<div class="qcard"><div class="prog"><i style="width:${L.qi/L.Q.length*100}%"></i></div><span class="chip" style="background:${SK[q.s][1]}">${SK[q.s][0]}</span> <span class="chip" style="background:var(--card);color:var(--ink)">Pregunta ${L.qi+1} de ${L.Q.length}</span><h3>${q.q}</h3>
+  <div class="opts">${q.o.map((o,i)=>`<button class="opt gopt ${L.ans!=null&&o[1]==="K"?"ok":""} ${L.ans===i&&o[1]!=="K"?"bad":""}" data-i="${i}" ${L.ans!=null?"disabled":""}><b>${"ABCD"[i]}</b><span>${o[0]}</span></button>`).join("")}</div>
+  ${L.ans!=null?`<div class="fb"><h4>${q.o[L.ans][1]==="K"?"✅ ¡Correcto!":"❌ No era esa"}</h4><p style="margin:0">${q.w}</p></div><button class="go" id="gnext" style="margin-top:10px">${L.qi===L.Q.length-1?"Terminar":"Siguiente →"}</button>`:""}</div>`;
+ return `<div class="board-wrap" style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:12px">
+  <article class="paper"><h2>${T.t}</h2><div class="g">${T.g} · 📝 ${words(T)} palabras</div>${T.P.map((p,i)=>`<p data-n="${i+1}">${p.split(" / ").join("<br>")}</p>`).join("")}</article>
+  <aside class="side">${qhtml}<div class="card"><h3 style="font-size:20px;margin-bottom:8px">Ranking en vivo</h3>${gRank(s)}</div></aside></div>`}
+function gCarreraBind(s){const L=MG.loc;
+ document.querySelectorAll(".gopt").forEach(b=>b.onclick=()=>{if(L.ans!=null)return;L.ans=+b.dataset.i;const q=L.Q[L.qi],ok=q.o[L.ans][1]==="K",sec=(Date.now()-L.t0)/1000;
+  L.pending={qi:L.qi,ok,bonus:Math.max(0,5-Math.floor(sec/8))};if(ok)pop("+"+(10+L.pending.bonus));grender()});
+ if($("#gnext"))$("#gnext").onclick=async()=>{const p=L.pending;L.qi++;L.ans=null;L.t0=Date.now();grender();await gact("sala_responder",{qi:p.qi,ok:p.ok,bonus:p.bonus,nq:L.Q.length})}}
+/* ---- Tablero compartido ---- */
+function gChallenge(s){const W=LV[s.lv].W,r=rngOf(s.pend.semilla);const types=[];if(W.v.length>=4)types.push("sin");if(W.v.filter(e=>e[3]).length>=4)types.push("ant");if(W.o.length)types.push("ort");
+ const ty=types[Math.floor(r()*types.length)];
+ if(ty==="ort"){const w=shuffleR(W.o.filter(w=>variants(w).length>=3),r)[0];const opts=shuffleR([w,...shuffleR(variants(w),r).slice(0,3)],r);return {q:"✏️ ¿Cuál palabra está bien escrita?",opts,k:opts.indexOf(w),w:`Se escribe «${w}».`}}
+ const pool=ty==="ant"?W.v.filter(e=>e[3]):W.v;const e=shuffleR(pool,r)[0];const right=ty==="ant"?e[3]:e[2];
+ const wrong=shuffleR(W.v.filter(x=>x!==e).map(x=>ty==="ant"?(x[3]||x[2]):x[2]).filter(x=>x&&x!==right),r).slice(0,3);const opts=shuffleR([right,...wrong],r);
+ return {q:ty==="ant"?`🔤 ¿Cuál es el antónimo de «${e[0]}»?`:`🔤 ¿Cuál es un sinónimo de «${e[0]}»?`,opts,k:opts.indexOf(right),w:`«${e[0]}»: ${e[1]}.`}}
+function gTablero(s){const N=s.meta+1,order=[];for(let r=0;r*8<N;r++){const row=[];for(let k=0;k<8;k++){const i=r*8+k;row.push(i<N?i:-1)}if(r%2)row.reverse();order.push(...row)}
+ const cell=i=>{if(i<0)return "<div></div>";const here=s.jugadores.filter(j=>Math.min(j.pos,s.meta)===i);const cls=i===0?"sq startq":i===s.meta?"sq doorq":"sq";
+  return `<div class="${cls}"><small>${i}</small>${here.length?`<div class="toks">${here.map(j=>`<span title="${esc(j.n)}">${AV.svg(j.av,"calm")}</span>`).join("")}</div>`:i===0?"🏁":i===s.meta?"🏆":""}</div>`};
+ const turnoJ=s.jugadores[s.turno]||{},miTurno=keyOf(turnoJ.n||"")===keyOf(yoN());let panel="";
+ if(s.pend&&keyOf(s.pend.n)===keyOf(yoN())){const c=gChallenge(s),L=MG.loc;if(L.seed!==s.pend.semilla){L.seed=s.pend.semilla;L.ans=null}
+  panel=`<div class="lock"><span class="chip">Desafío de ${esc(yoN())}</span>${s.dado?`<p class="sub" style="margin:6px 0">Sacaste ${DIE[s.dado.v-1]} ${s.dado.v}. Responde bien para quedarte; si fallas, retrocedes 2.</p>`:""}<h3 style="font-family:Nunito,system-ui,sans-serif;font-size:19px;margin:8px 0">${esc(c.q)}</h3><div class="opts">${c.opts.map((o,i)=>`<button class="opt gch ${L.ans!=null&&i===c.k?"ok":""} ${L.ans===i&&i!==c.k?"bad":""}" data-i="${i}" ${L.ans!=null?"disabled":""}><b>${"ABCD"[i]}</b><span>${esc(o)}</span></button>`).join("")}</div>${L.ans!=null?`<div class="fb"><p style="margin:0">${esc(c.w)}</p></div><button class="go" id="gchok" style="margin-top:10px">Continuar</button>`:""}</div>`}
+ else if(s.pend)panel=`<div class="bubble">${esc(s.pend.n)} sacó ${s.dado?s.dado.v:""} y está respondiendo su desafío…</div>`;
+ else if(miTurno)panel=`<div class="dicebox"><div class="die" id="gdie">🎲</div><div><b>¡Es tu turno!</b><div class="acts" style="margin-top:6px"><button class="go y" id="gtirar">Lanzar el dado</button></div></div></div>`;
+ else panel=`<div class="bubble">Turno de <b>${esc(turnoJ.n||"")}</b>. Espera tu turno.</div>`;
+ return `<div class="bwrap"><div><div class="board">${order.map(cell).join("")}</div></div><div class="bside">${panel}<div class="card"><h3 style="font-size:20px;margin-bottom:8px">Jugadores</h3>${gRank(s)}</div><div class="card"><b>Lo último</b><ul class="glog">${s.log.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div></div>`}
+function gTableroBind(s){const L=MG.loc;
+ if($("#gtirar"))$("#gtirar").onclick=async()=>{$("#gtirar").disabled=true;const die=$("#gdie");let n=0;const spin=setInterval(()=>{die.textContent=DIE[Math.floor(Math.random()*6)];if(++n>6)clearInterval(spin)},70);await gact("sala_tirar",{})};
+ document.querySelectorAll(".gch").forEach(b=>b.onclick=()=>{if(L.ans!=null)return;L.ans=+b.dataset.i;grender()});
+ if($("#gchok"))$("#gchok").onclick=async()=>{const c=gChallenge(s),ok=L.ans===c.k;$("#gchok").disabled=true;await gact("sala_desafio",{ok})}}
+/* ---- Resultados ---- */
+function gFin(s){const js=s.jugadores.slice().sort((a,b)=>b.pts-a.pts||b.pos-a.pos),me=meJ(),pos=js.findIndex(j=>j===js.find(x=>keyOf(x.n)===keyOf(yoN())))+1;
+ if(!MG.loc.logged){MG.loc.logged=true;log("Multijugador",{texto:(s.modo==="carrera"?"Carrera: "+LV[s.lv].T[s.t].t:"Tablero compartido")+" · sala "+s.code,puntos:me.pts,correctas:me.ok+" de "+me.resp,resultado:"Lugar "+pos+" de "+js.length})}
+ return `<div class="res" style="margin-top:14px"><div class="top2"><div>${AV.svg(P().av,pos===1?"party":"happy")}</div><div><h2>${s.ganador?`¡Ganó ${esc(s.ganador)}!`:"Partida terminada"}</h2><p class="sub">Quedaste en el lugar ${pos} de ${js.length}, con ${me.pts} puntos.</p></div></div>
+ <div class="plist">${js.slice(0,3).map((j,i)=>`<div class="pcard" style="background:${["#ffe8a3","#e6e6f0","#fbd3de"][i]}"><span style="font-size:28px">${["🥇","🥈","🥉"][i]}</span>${AV.svg(j.av,i===0?"party":"happy")}${esc(j.n)}<br>${j.pts} pts</div>`).join("")}</div>
+ ${gRank(s)}<div class="acts"><button class="go y" id="gotra">Jugar otra partida</button></div></div>`}
+
 /* ================= Panel de la creadora ================= */
 let TD=null,TSEL=null;
 const fdate=v=>{if(!v)return "";const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString("es-CL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})};
@@ -662,6 +861,15 @@ function trender(){if(!TD)return;const lv=$("#tlv").value,q=$("#tq").value.trim(
 $("#tform").onsubmit=e=>{e.preventDefault();tload()};$("#tref").onclick=tload;$("#tlv").onchange=trender;$("#tq").oninput=trender;
 $("#tres").onclick=e=>{const r=e.target.closest("tr[data-n]");if(!r)return;TSEL=TSEL===r.dataset.n?null:r.dataset.n;trender();$("#tdet").scrollIntoView({behavior:"smooth"})};
 new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document.body,{childList:true,subtree:true});
+
+/* ================= Instalación y uso sin internet ================= */
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBox").classList.remove("hide")});
+$("#installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBox").classList.add("hide")};
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&location.protocol==="https:"){$("#installBox").classList.remove("hide");$("#installBtn").textContent="📲 Instalar en iPhone";$("#installBtn").onclick=()=>alertBox("En Safari, toca el botón Compartir y luego «Agregar a pantalla de inicio».")}
+function alertBox(t){pop(t)}
+netBadge();
 
 /* ================= Inicio ================= */
 if(DB.cur&&U()){const d=P();if(!d.seen)show("ayuda");else if(d.lv==null)openNivel();else openMapa()}else show("portada");
