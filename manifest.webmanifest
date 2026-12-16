@@ -1,15 +1,17 @@
 {
-  "name": "ONA THE READER",
-  "short_name": "ONA",
-  "description": "Juego de comprensión lectora creado por Francisca Piñeira.",
-  "start_url": "./",
+  "name": "Huellas Lectoras · Detectives de la lectura con Ona",
+  "short_name": "Huellas Lectoras",
+  "description": "Juego de comprensión lectora. Creado por Francisca Piñeira.",
+  "lang": "es-CL",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fffaf6",
-  "theme_color": "#d9ccfb",
-  "lang": "es-CL",
+  "orientation": "any",
+  "background_color": "#f5f3ff",
+  "theme_color": "#b9a7f2",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
